@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/webp" href="./data/icons/8fe0705351cd.webp" />
+  <title>🐴 流亡黯道2 · 國際服市集查價與掉落圖鑑</title>
+  <style>
+    :root {
+      --bg: #08101d;
+      --bg-elev: #0d1728;
+      --card: #101c2e;
+      --card-hi: #15253d;
+      --line: rgba(126, 162, 212, .14);
+      --line-hi: rgba(126, 186, 255, .34);
+      --fg: #eef4ff;
+      --fg-2: #a4b6cf;
+      --dim: #6d829e;
+      --blue: #6cb6ff;
+      --blue2: #a5d4ff;
+      --gold: #f0b45a;
+      --gold-soft: rgba(240, 180, 90, .14);
+      --ok: #7fd18a;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      position: relative;
+      color: var(--fg);
+      background-color: var(--bg);
+      font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── 頂部漸隱史詩異界背景 + 慢旋星盤 + 微光浮塵 ── */
+    .ambient-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 700px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .ambient-img {
+      position: absolute;
+      inset: 0;
+      background: url('./data/hero-bg.jpg') center top / cover no-repeat;
+      opacity: .46;
+      filter: saturate(.92) contrast(1.04);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 48%, rgba(0,0,0,.22) 78%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 48%, rgba(0,0,0,.22) 78%, rgba(0,0,0,0) 100%);
+    }
+    .ambient-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 24%, rgba(8, 16, 29, .12) 0%, rgba(8, 16, 29, .62) 75%, rgba(8, 16, 29, .95) 100%),
+        linear-gradient(180deg, rgba(8, 16, 29, .45) 0%, rgba(8, 16, 29, .18) 28%, rgba(8, 16, 29, .78) 76%, var(--bg) 100%);
+    }
+    .ambient-ring {
+      position: absolute;
+      left: 50%;
+      top: -110px;
+      width: 660px;
+      height: 660px;
+      margin-left: -330px;
+      opacity: .14;
+      animation: spinSlow 150s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #ambientDust {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── 超薄玻璃頂欄 (56px) ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 58px;
+      background: rgba(8, 16, 29, .78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      color: #f4f9ff;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .brand-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--blue2);
+      background: rgba(108, 182, 255, .1);
+      border: 1px solid rgba(108, 182, 255, .24);
+      border-radius: 6px;
+      padding: 1.5px 6px;
+      letter-spacing: .4px;
+    }
+
+    /* 頂欄三段式核心模式切換 */
+    .seg-nav {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(16, 28, 46, .9);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--fg-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .18s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #fff; }
+    .seg-btn.on {
+      background: linear-gradient(180deg, #1b3d63, #132c49);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 6px rgba(0, 0, 0, .28);
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 28, 46, .85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px 4px 7px;
+      font-size: 12px;
+      color: var(--fg-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .rate-pill:hover { border-color: rgba(240, 180, 90, .45); }
+    .rate-pill img { width: 20px; height: 20px; object-fit: contain; display: block; }
+    .rate-pill b { color: var(--gold); font-weight: 700; }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(127, 209, 138, .85);
+    }
+    .live-dot.off { background: var(--dim); box-shadow: none; }
+
+    @media (max-width: 780px) {
+      .topbar { height: auto; padding: 10px 0; }
+      .topbar-inner { flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0 14px; }
+      .rate-pill { display: none; }
+    }
+
+    /* ── 主畫布 ── */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+    }
+    @media (max-width: 640px) { .container { padding: 0 14px 56px; } }
+
+    /* ── 居中極簡視覺焦點區 (Editorial Hero) ── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 42px 0 26px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--fg-2);
+      background: rgba(16, 28, 46, .65);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 13px;
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: .6px;
+      margin: 0;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #ffffff 10%, #a8c7ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: var(--dim);
+      margin: 10px 0 24px;
+      line-height: 1.6;
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 26px 0 20px; }
+      .hero-title { font-size: 24px; }
+    }
+
+    /* Spotlight 居中大搜尋框 */
+    .spotlight-wrap {
+      position: relative;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .spotlight-ico {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dim);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .spotlight-input {
+      width: 100%;
+      height: 48px;
+      background: rgba(14, 24, 41, .92);
+      border: 1px solid rgba(108, 182, 255, .24);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 14.5px;
+      padding: 0 44px 0 46px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .spotlight-input::placeholder { color: #5f7593; }
+    .spotlight-input:focus {
+      background: #101e34;
+      border-color: rgba(108, 182, 255, .6);
+      box-shadow: 0 0 0 4px rgba(108, 182, 255, .12), 0 10px 34px rgba(0, 0, 0, .35);
+    }
+    .spotlight-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, .06);
+      border: none;
+      color: var(--fg-2);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .spotlight-clear.show { display: inline-flex; }
+    .spotlight-clear:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 13px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .q-link {
+      background: none;
+      border: none;
+      color: var(--fg-2);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 0;
+      font-family: inherit;
+      border-bottom: 1px dashed rgba(126, 162, 212, .25);
+      transition: color .15s, border-color .15s;
+    }
+    .q-link:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* ── 首頁居中極薄「核心通貨匯率條」 ── */
+    .rate-ribbon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-top: 22px;
+      background: linear-gradient(180deg, rgba(18, 32, 54, .88), rgba(11, 21, 37, .92));
+      border: 1px solid rgba(126, 162, 212, .2);
+      border-radius: 13px;
+      padding: 4px 6px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .rr-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--fg-2);
+      font-variant-numeric: tabular-nums;
+      position: relative;
+    }
+    .rr-item + .rr-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 22%;
+      bottom: 22%;
+      width: 1px;
+      background: var(--line);
+    }
+    .rr-item img { width: 21px; height: 21px; object-fit: contain; display: block; }
+    .rr-item b { color: #fff; font-weight: 700; font-size: 14px; }
+    .rr-item b.gold { color: var(--gold); }
+    .rr-item b.ok { color: var(--ok); }
+    .rr-item .rr-dim { color: var(--dim); font-size: 12px; }
+    .rr-trend {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .rr-trend.up { color: #7fd18a; background: rgba(127, 209, 138, .12); }
+    .rr-trend.down { color: #ff8e8e; background: rgba(255, 142, 142, .12); }
+    .rr-btn {
+      margin-left: 4px;
+      background: rgba(108, 182, 255, .1);
+      border: 1px solid rgba(108, 182, 255, .28);
+      color: var(--blue2);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .15s;
+      white-space: nowrap;
+    }
+    .rr-btn:hover { background: rgba(108, 182, 255, .2); color: #fff; border-color: var(--blue); }
+
+    /* ── 匯率走勢與換算器彈窗 ── */
+    #rateMask {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 18, .7);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: .2s;
+      z-index: 220;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #rateMask.on { opacity: 1; visibility: visible; }
+    .rate-modal {
+      width: 540px;
+      max-width: 100%;
+      background: linear-gradient(180deg, #101f36 0%, #0a1424 100%);
+      border: 1px solid rgba(126, 186, 255, .24);
+      border-radius: 16px;
+      padding: 22px 24px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+      transform: translateY(12px) scale(.98);
+      transition: transform .22s ease;
+    }
+    #rateMask.on .rate-modal { transform: translateY(0) scale(1); }
+    .rm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rm-title-wrap { display: flex; align-items: center; gap: 11px; }
+    .rm-title-wrap img { width: 34px; height: 34px; object-fit: contain; }
+    .rm-title { font-size: 17px; font-weight: 700; color: #fff; margin: 0; }
+    .rm-sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .rm-close {
+      background: rgba(16, 28, 46, .9);
+      border: 1px solid var(--line);
+      color: var(--fg-2);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rm-close:hover { color: #fff; border-color: var(--line-hi); }
+
+    .rm-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) { .rm-cards { grid-template-columns: 1fr; } }
+    .rm-card {
+      background: rgba(8, 16, 29, .78);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rm-card-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); }
+    .rm-card-k img { width: 16px; height: 16px; object-fit: contain; }
+    .rm-card-v { font-size: 17px; font-weight: 700; color: #fff; margin-top: 6px; }
+    .rm-card-s { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+    .rm-calc {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(16, 28, 46, .7);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--fg-2);
+    }
+    .rm-calc input {
+      width: 74px;
+      background: #08101d;
+      border: 1px solid var(--line-hi);
+      border-radius: 7px;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 5px 8px;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .rm-calc-out {
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .rm-chart-box {
+      background: rgba(8, 16, 29, .72);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 13px 15px;
+    }
+    .rm-chart-lbl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+    .rm-chart-empty {
+      padding: 20px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+      line-height: 1.6;
+      border: 1px dashed rgba(126, 162, 212, .16);
+      border-radius: 8px;
+    }
+
+    /* ── 終局頭目畫廊帶（僅在「終局頭目池」模式顯示） ── */
+    .boss-strip {
+      display: none;
+      margin: 6px 0 22px;
+    }
+    .boss-strip.show { display: block; }
+    .boss-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .boss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .boss-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: linear-gradient(160deg, rgba(19, 34, 56, .85), rgba(12, 22, 38, .92));
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--fg);
+      transition: .16s ease;
+    }
+    .boss-card:hover {
+      border-color: rgba(240, 180, 90, .45);
+      transform: translateY(-1px);
+    }
+    .boss-card.on {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(58, 43, 20, .55), rgba(14, 24, 40, .95));
+      box-shadow: 0 0 0 1px rgba(240, 180, 90, .25);
+    }
+    .boss-ico {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 9px;
+      background: radial-gradient(circle at 50% 45%, rgba(240, 180, 90, .2), #091322 75%);
+      border: 1px solid rgba(240, 180, 90, .25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .boss-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .boss-nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .boss-cnt { font-size: 11px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .boss-card.on .boss-nm { color: var(--gold); }
+
+    .boss-brief {
+      display: none;
+      background: linear-gradient(120deg, rgba(46, 34, 17, .38), rgba(15, 27, 45, .88));
+      border: 1px solid rgba(240, 180, 90, .28);
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 13px;
+      color: var(--fg-2);
+      line-height: 1.6;
+    }
+    .boss-brief.show { display: block; }
+    .boss-brief strong { color: var(--gold); margin-right: 8px; }
+
+    /* ── 輕盈下劃線分類列 + 排序控制 ── */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tabs-scroll {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .u-tab {
+      position: relative;
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: color .15s;
+    }
+    .u-tab:hover { color: var(--fg); }
+    .u-tab.on { color: #fff; font-weight: 600; }
+    .u-tab.on::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--blue2));
+      border-radius: 2px 2px 0 0;
+    }
+    .u-tab span {
+      font-size: 11px;
+      color: #546985;
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .u-tab.on span { color: var(--blue2); }
+
+    .subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 6px;
+      margin-left: auto;
+    }
+    .sort-select {
+      background: rgba(16, 28, 46, .85);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--fg-2);
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--line-hi); color: #fff; }
+    .meta-count {
+      font-size: 12px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ── 畫廊級暗黑收藏卡網格 (3 列清爽展示) ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .gallery-grid { grid-template-columns: 1fr; } }
+
+    .item-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #111e32 0%, #0c1626 100%);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .2s cubic-bezier(.2, .8, .2, 1), border-color .2s ease, box-shadow .2s ease;
+    }
+    .item-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-hi);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, .38);
+    }
+    .item-card.is-boss:hover { border-color: rgba(240, 180, 90, .48); }
+
+    /* 上半部：裝備原畫聚光舞台 */
+    .card-stage {
+      position: relative;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 56%, rgba(108, 182, 255, .13) 0%, rgba(10, 19, 34, .88) 72%);
+      border-bottom: 1px solid rgba(126, 162, 212, .08);
+      padding: 14px;
+    }
+    .item-card.is-unique .card-stage {
+      background: radial-gradient(circle at 50% 56%, rgba(240, 180, 90, .16) 0%, rgba(11, 18, 31, .92) 72%);
+    }
+    .stage-img {
+      max-width: 72px;
+      max-height: 76px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .55));
+      transition: transform .22s ease;
+    }
+    .item-card:hover .stage-img { transform: scale(1.07); }
+    .stage-fallback {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue2);
+      background: rgba(8, 16, 29, .8);
+    }
+
+    /* 舞台左上來源標 + 右上價格角標 */
+    .stage-src {
+      position: absolute;
+      left: 11px;
+      top: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--blue2);
+      background: rgba(8, 16, 29, .72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(108, 182, 255, .2);
+      border-radius: 999px;
+      padding: 2.5px 9px;
+      max-width: 132px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-src.boss {
+      color: var(--gold);
+      border-color: rgba(240, 180, 90, .35);
+      background: rgba(34, 25, 13, .78);
+    }
+
+    .stage-price {
+      position: absolute;
+      right: 11px;
+      top: 10px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff3d6;
+      background: linear-gradient(135deg, rgba(168, 114, 34, .92), rgba(114, 73, 18, .92));
+      border: 1px solid rgba(240, 180, 90, .55);
+      border-radius: 8px;
+      padding: 2.5px 9px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+    }
+
+    /* 下半部：極簡留白文字區 */
+    .card-info {
+      padding: 13px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-nm {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f4f8ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: .2px;
+    }
+    .card-en {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(126, 162, 212, .09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .card-base {
+      color: #8297b3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .card-subval {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .card-subval.cny { color: var(--ok); }
+    .card-subval.hint-hi { color: var(--gold); }
+    .card-subval.hint-mid { color: var(--blue2); }
+    .card-subval.hint-norm { color: var(--dim); font-weight: 500; }
+
+    /* ── 真分頁條 ── */
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .pg-info { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+    .pg-info b { color: var(--fg); }
+    .pg-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .pg-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: rgba(16, 28, 46, .85);
+      border: 1px solid var(--line);
+      color: var(--fg-2);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      transition: .15s;
+    }
+    .pg-btn:hover:not(:disabled) { border-color: var(--line-hi); color: #fff; background: var(--card-hi); }
+    .pg-btn.on {
+      background: linear-gradient(180deg, #1d446e, #143050);
+      border-color: rgba(108, 182, 255, .55);
+      color: #fff;
+      font-weight: 700;
+    }
+    .pg-btn:disabled { opacity: .3; cursor: not-allowed; }
+    .pg-dots { color: var(--dim); padding: 0 4px; font-size: 12px; }
+
+    .empty {
+      display: none;
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--dim);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+    }
+    .empty.show { display: block; }
+    .empty button {
+      margin-top: 14px;
+      background: linear-gradient(180deg, #1b3d63, #132c49);
+      color: #fff;
+      border: 1px solid rgba(108, 182, 255, .35);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .foot {
+      margin-top: 38px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .foot a { color: var(--blue2); text-decoration: none; }
+    .foot a:hover { text-decoration: underline; }
+
+    /* ── 居中精裝詳情彈窗 (Centered Modal) ── */
+    #mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 18, .7);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+      z-index: 200;
+    }
+    #mask.on { opacity: 1; visibility: visible; }
+    #drawer {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 540px;
+      max-width: 92vw;
+      max-height: 90vh;
+      background: linear-gradient(180deg, #101f36 0%, #0a1424 100%);
+      border: 1px solid rgba(126, 186, 255, .26);
+      border-radius: 18px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .07);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.92);
+      transition: opacity .26s ease, transform .34s cubic-bezier(.18, .89, .24, 1), visibility .26s ease;
+      z-index: 201;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 20px 24px 22px;
+      will-change: transform, opacity;
+    }
+    #drawer::-webkit-scrollbar { display: none; }
+    #drawer.on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .item-card.is-expanding { opacity: 0; pointer-events: none; }
+    .d-meta-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .d-meta-pair .d-sec { margin-bottom: 0; }
+    .dx {
+      position: sticky;
+      top: 0;
+      float: right;
+      z-index: 10;
+      background: rgba(16, 28, 46, .95);
+      border: 1px solid var(--line);
+      color: var(--fg-2);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .15s;
+    }
+    .dx:hover { color: #fff; border-color: var(--line-hi); background: var(--card-hi); }
+
+    .dh-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-right: 40px;
+    }
+    .d-icon-box {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 48%, rgba(108, 182, 255, .2), #08101d 74%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .d-icon-box.u {
+      background: radial-gradient(circle at 50% 48%, rgba(240, 180, 90, .24), #08101d 74%);
+      border-color: rgba(240, 180, 90, .35);
+    }
+    .d-icon-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .d-badge { font-size: 11.5px; font-weight: 600; margin-bottom: 4px; letter-spacing: .3px; }
+    .d-title { font-size: 20px; margin: 0 0 3px; font-weight: 700; color: #fff; }
+    .d-sub { font-size: 12.5px; color: var(--dim); }
+
+    .d-sec {
+      background: rgba(16, 28, 46, .75);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+    }
+    .d-sec.price-sec {
+      border-color: rgba(240, 180, 90, .35);
+      background: linear-gradient(155deg, rgba(56, 42, 18, .42) 0%, rgba(16, 28, 46, .9) 70%);
+    }
+    .d-sec .lbl { font-size: 11px; color: var(--dim); margin-bottom: 6px; letter-spacing: .4px; }
+    .d-sec .txt { font-size: 13.5px; line-height: 1.65; color: var(--fg); }
+
+    .d-price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .d-pcell {
+      background: rgba(8, 16, 29, .78);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .d-pcell .pk { font-size: 11px; color: var(--dim); }
+    .d-pcell .pv { font-size: 15.5px; font-weight: 700; margin-top: 2px; }
+
+    .d-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(16, 28, 46, .9);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      transition: .15s;
+    }
+    .btn:hover { border-color: var(--line-hi); color: #fff; background: var(--card-hi); }
+    .btn.primary {
+      background: linear-gradient(180deg, #1d446e, #143050);
+      border-color: rgba(108, 182, 255, .45);
+      color: #fff;
+    }
+    .btn.primary:hover { border-color: var(--blue); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #132842;
+      border: 1px solid rgba(108, 182, 255, .4);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      z-index: 300;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- 頂部漸隱史詩異界氛圍背景 -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-img"></div>
+    <svg class="ambient-ring" viewBox="0 0 600 600" fill="none">
+      <circle cx="300" cy="300" r="280" stroke="#6cb6ff" stroke-width="1" stroke-dasharray="4 10" />
+      <circle cx="300" cy="300" r="228" stroke="#f0b45a" stroke-width="0.9" opacity="0.7" />
+      <circle cx="300" cy="300" r="168" stroke="#6cb6ff" stroke-width="0.8" stroke-dasharray="2 8" opacity="0.65" />
+      <polygon points="300,32 532,300 300,568 68,300" stroke="#6cb6ff" stroke-width="0.8" opacity="0.45" />
+      <polygon points="300,82 482,300 300,518 118,300" stroke="#f0b45a" stroke-width="0.8" opacity="0.4" />
+    </svg>
+    <div class="ambient-vignette"></div>
+    <canvas id="ambientDust"></canvas>
+  </div>
+
+  <!-- 超薄玻璃頂欄 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome">
+        <span>🐴 流亡黯道2</span>
+        <span class="brand-tag">國際服</span>
+      </div>
+
+      <nav class="seg-nav" id="modeNav" aria-label="檢視模式">
+        <button class="seg-btn on" type="button" data-mode="market">即時市集</button>
+        <button class="seg-btn" type="button" data-mode="boss">終局頭目池</button>
+        <button class="seg-btn" type="button" data-mode="all">全量圖鑑</button>
+      </nav>
+
+      <button class="rate-pill" id="topRateBtn" type="button" title="點擊查看神聖石每日漲跌與通貨換算">
+        <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp" alt="神聖石" referrerpolicy="no-referrer" />
+        <span id="topRateText"><b>1 D</b> ≈ — C</span>
+        <span class="live-dot" id="liveDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 居中視覺焦點區 -->
+    <section class="hero">
+      <div class="hero-eyebrow" id="heroEyebrow">正在載入賽季與市集快照…</div>
+      <h1 class="hero-title" id="heroTitle">流亡黯道2 市集查價與掉落圖鑑</h1>
+      <p class="hero-sub" id="heroSub">收錄國際服全量裝備、通貨與 10 大終局頭目專屬掉落 · 點擊任一藏品卡展開完整掉落途徑與市集直達</p>
+
+      <div class="spotlight-wrap">
+        <span class="spotlight-ico">⌕</span>
+        <input id="searchInput" class="spotlight-input" type="text" placeholder="搜尋繁中 / 簡體別名 / 英文名 / 頭目（如：獨創、獵首、時空之物、神聖石）" />
+        <button id="clearSearchBtn" class="spotlight-clear" type="button" title="清空">✕</button>
+      </div>
+
+      <div class="quick-links" id="quickLinks">
+        <span>熱門檢索：</span>
+        <button class="q-link" type="button" data-kw="神聖石">神聖石</button>
+        <button class="q-link" type="button" data-kw="魔鏡">卡蘭德的魔鏡</button>
+        <button class="q-link" type="button" data-kw="獨創">獨創</button>
+        <button class="q-link" type="button" data-kw="時空之物">時空之物</button>
+        <button class="q-link" type="button" data-kw="獵首">獵首</button>
+        <button class="q-link" type="button" data-kw="智行之手">智行之手</button>
+      </div>
+
+      <!-- 首頁核心通貨匯率條 -->
+      <div class="rate-ribbon" aria-label="核心通貨即時匯率">
+        <div class="rr-item">
+          <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp" alt="混沌石" referrerpolicy="no-referrer" />
+          <span>1 D = <b class="gold" id="rrChaos">—</b> C</span>
+          <span class="rr-trend" id="rrChaosTrend" style="display:none;"></span>
+        </div>
+        <div class="rr-item">
+          <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp" alt="崇高石" referrerpolicy="no-referrer" />
+          <span>1 D = <b id="rrExalted">—</b> <span class="rr-dim" id="rrExaltedUnit">E</span></span>
+          <span class="rr-trend" id="rrExaltedTrend" style="display:none;"></span>
+        </div>
+        <div class="rr-item">
+          <span>社區參考 <b class="ok" id="rrCny">≈ ¥—</b></span>
+        </div>
+        <button class="rr-btn" id="openRateModalBtn" type="button">漲跌與換算 ↗</button>
+      </div>
+    </section>
+
+    <!-- 終局頭目畫廊帶（切換至「終局頭目池」顯示） -->
+    <section class="boss-strip" id="bossStrip" aria-label="10大終局頭目">
+      <div class="boss-grid" id="bossGrid"></div>
+      <div class="boss-brief" id="bossBrief"></div>
+    </section>
+
+    <!-- 輕盈下劃線分類列 + 排序 -->
+    <div class="subbar" id="listAnchor">
+      <div class="tabs-scroll" id="categoryTabs"></div>
+      <div class="subbar-right">
+        <span class="meta-count" id="resultCount">載入中…</span>
+        <select id="sortSelect" class="sort-select">
+          <option value="price_first">有報價優先（神聖石降序）</option>
+          <option value="price_asc">神聖石由低到高</option>
+          <option value="tier_default">高價值 / 頭目優先</option>
+          <option value="name_asc">按中文名稱</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 畫廊級暗黑收藏卡網格 -->
+    <section id="cardsGrid" class="gallery-grid"></section>
+
+    <div id="emptyState" class="empty">
+      <div id="emptyMsg">沒有找到匹配的裝備或通貨，換個關鍵詞試試。</div>
+      <button id="resetAllBtn" type="button">重置全部篩選</button>
+    </div>
+
+    <!-- 真分頁條 -->
+    <div id="paginationBar" class="pagination-bar" style="display:none;">
+      <div class="pg-info" id="pgInfo">第 1 / 1 頁</div>
+      <div class="pg-controls" id="pgControls"></div>
+      <select id="pageSizeSelect" class="sort-select" title="每頁顯示條數">
+        <option value="18" selected>每頁 18 條</option>
+        <option value="36">每頁 36 條</option>
+        <option value="54">每頁 54 條</option>
+      </select>
+    </div>
+
+    <footer class="foot">
+      <div>資料來源：<a href="https://poe2db.tw/tw/" target="_blank" rel="noopener">PoE2DB 國際服繁中站</a> · <a href="https://maxroll.gg/poe2/resources/boss-loot-table-cheat-sheet" target="_blank" rel="noopener">Maxroll Boss Loot Table</a> · 官方市集 API</div>
+      <div>社區參考匯率僅供估值 · 靜態殼 + 外置 JSON</div>
+    </footer>
+  </main>
+
+  <!-- 右側精裝詳情抽屜 -->
+  <div id="mask"></div>
+  <aside id="drawer" aria-hidden="true">
+    <button id="dx" class="dx" type="button" title="關閉" aria-label="關閉">✕</button>
+    <div class="dh-head">
+      <div id="dIconBox" class="d-icon-box"></div>
+      <div style="min-width:0;flex:1;">
+        <div id="dBadge" class="d-badge"></div>
+        <h2 id="dTitle" class="d-title"></h2>
+        <div id="dSub" class="d-sub"></div>
+      </div>
+    </div>
+
+    <div id="dPriceSec" class="d-sec price-sec" style="display:none;">
+      <div class="lbl" id="dPriceHeader">即時市集地板報價</div>
+      <div class="d-price-grid">
+        <div class="d-pcell">
+          <div class="pk">神聖石 (D)</div>
+          <div class="pv" id="dDivine" style="color:var(--gold);">—</div>
+        </div>
+        <div class="d-pcell">
+          <div class="pk">混沌石 (C)</div>
+          <div class="pv" id="dChaos" style="color:var(--blue2);">—</div>
+        </div>
+        <div class="d-pcell">
+          <div class="pk">社區參考匯率</div>
+          <div class="pv" id="dCny" style="color:var(--ok);">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-meta-pair">
+      <div class="d-sec">
+        <div class="lbl">核心掉落來源</div>
+        <div id="dSource" class="txt" style="font-weight:600;color:var(--blue2);"></div>
+      </div>
+      <div class="d-sec">
+        <div class="lbl">定位標籤</div>
+        <div id="dHint" class="txt" style="font-weight:600;"></div>
+      </div>
+    </div>
+    <div class="d-sec">
+      <div class="lbl">掉落途徑與觸發條件</div>
+      <div id="dCondition" class="txt"></div>
+    </div>
+    <div class="d-sec">
+      <div class="lbl">說明與刷取建議</div>
+      <div id="dTip" class="txt"></div>
+    </div>
+    <div class="d-actions">
+      <a id="dTradeLink" class="btn primary" href="#" target="_blank" rel="noopener">國際服市集搜尋 ↗</a>
+      <a id="dLink" class="btn primary" href="#" target="_blank" rel="noopener">PoE2DB 詞綴詳情 ↗</a>
+      <button id="copyTwBtn" class="btn" type="button">複製繁中名</button>
+      <button id="copyEnBtn" class="btn" type="button">複製英文名</button>
+    </div>
+  </aside>
+
+  <div id="toast"></div>
+
+  <!-- 核心通貨匯率與每日漲跌彈窗 -->
+  <div id="rateMask" aria-hidden="true">
+    <div class="rate-modal" role="dialog" aria-label="核心通貨匯率與每日漲跌">
+      <div class="rm-head">
+        <div class="rm-title-wrap">
+          <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp" alt="神聖石" referrerpolicy="no-referrer" />
+          <div>
+            <h3 class="rm-title">核心通貨匯率 · 每日走勢</h3>
+            <div class="rm-sub" id="rmSnapSub">快照時間：載入中…</div>
+          </div>
+        </div>
+        <button class="rm-close" id="rmCloseBtn" type="button" title="關閉">✕</button>
+      </div>
+
+      <div class="rm-cards">
+        <div class="rm-card">
+          <div class="rm-card-k">
+            <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp" alt="" referrerpolicy="no-referrer" />
+            <span>1 神聖石 → 混沌石</span>
+          </div>
+          <div class="rm-card-v" id="rmChaosVal" style="color:var(--gold);">—</div>
+          <div class="rm-card-s" id="rmChaosDelta">24h 漲跌：開服後累積</div>
+        </div>
+        <div class="rm-card">
+          <div class="rm-card-k">
+            <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp" alt="" referrerpolicy="no-referrer" />
+            <span>1 神聖石 → 崇高石</span>
+          </div>
+          <div class="rm-card-v" id="rmExaltedVal" style="color:var(--blue2);">待接入</div>
+          <div class="rm-card-s" id="rmExaltedDelta">開服後同步 E 匯率</div>
+        </div>
+        <div class="rm-card">
+          <div class="rm-card-k"><span>社區參考匯率</span></div>
+          <div class="rm-card-v" id="rmCnyVal" style="color:var(--ok);">—</div>
+          <div class="rm-card-s" id="rmCnyAt">僅供估值參考</div>
+        </div>
+      </div>
+
+      <div class="rm-calc">
+        <span>快速換算：</span>
+        <input id="calcDivInput" type="number" min="0" step="0.5" value="1" />
+        <span>神聖石 (D) =</span>
+        <span class="rm-calc-out" id="calcOutText">—</span>
+      </div>
+
+      <div class="rm-chart-box">
+        <div class="rm-chart-lbl">
+          <span>神聖石每日匯率走勢 (D → C)</span>
+          <span id="rmChartSpan">等待歷史快照</span>
+        </div>
+        <div id="rmChartBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DROPS_URL = './data/drops.json';
+    const PRICE_URL = './data/prices.json';
+    const ICONS_MANIFEST_URL = './data/icons/manifest.json';
+    let ICON_MAP = Object.create(null);
+
+    function resolveIcon(url) {
+      return (url && ICON_MAP[url]) ? ICON_MAP[url] : url;
+    }
+
+    const CAT_ORDER = [
+      ['all', '全部'],
+      ['boss_unique', '終局頭目'],
+      ['world_unique', '世界傳奇'],
+      ['currency', '基礎通貨'],
+      ['omen', '預兆'],
+      ['essence', '精髓'],
+      ['catalyst', '催化劑'],
+      ['emotion', '液化情緒'],
+      ['soul_core', '靈魂核心'],
+      ['key', '終局門票']
+    ];
+
+    const BOSS_ORDER = [
+      ['arbiter', '灰燼仲裁者'],
+      ['divinity', '神性仲裁者'],
+      ['king', '迷霧之王'],
+      ['bodach', '伯達克'],
+      ['xesht', '裂痕·澤許特'],
+      ['olroth', '探險·奧爾羅斯'],
+      ['aberration', '探險·異變體'],
+      ['simulacrum', '幻象異界'],
+      ['zarokh', '絲克瑪·扎洛克'],
+      ['trialmaster', '混沌·試煉大師']
+    ];
+
+    let ITEMS = [];
+    let PRICE_META = null;
+    const priceExact = new Map();
+    const priceNorm = new Map();
+    const bossMeta = {};
+
+    const state = {
+      mode: 'market',      // market | boss | all
+      search: '',
+      category: 'all',
+      boss: 'all',
+      sort: 'price_first',
+      page: 1,
+      pageSize: 18
+    };
+
+    const brandHome = document.getElementById('brandHome');
+    const modeNav = document.getElementById('modeNav');
+    const topRateBtn = document.getElementById('topRateBtn');
+    const topRateText = document.getElementById('topRateText');
+    const liveDot = document.getElementById('liveDot');
+    const heroEyebrow = document.getElementById('heroEyebrow');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroSub = document.getElementById('heroSub');
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const quickLinks = document.getElementById('quickLinks');
+    const bossStrip = document.getElementById('bossStrip');
+    const bossGrid = document.getElementById('bossGrid');
+    const bossBrief = document.getElementById('bossBrief');
+    const listAnchor = document.getElementById('listAnchor');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const sortSelect = document.getElementById('sortSelect');
+    const resultCount = document.getElementById('resultCount');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const paginationBar = document.getElementById('paginationBar');
+    const pgInfo = document.getElementById('pgInfo');
+    const pgControls = document.getElementById('pgControls');
+    const pageSizeSelect = document.getElementById('pageSizeSelect');
+
+    const mask = document.getElementById('mask');
+    const drawer = document.getElementById('drawer');
+    const dx = document.getElementById('dx');
+    const dIconBox = document.getElementById('dIconBox');
+    const dBadge = document.getElementById('dBadge');
+    const dTitle = document.getElementById('dTitle');
+    const dSub = document.getElementById('dSub');
+    const dPriceSec = document.getElementById('dPriceSec');
+    const dPriceHeader = document.getElementById('dPriceHeader');
+    const dDivine = document.getElementById('dDivine');
+    const dChaos = document.getElementById('dChaos');
+    const dCny = document.getElementById('dCny');
+    const dSource = document.getElementById('dSource');
+    const dCondition = document.getElementById('dCondition');
+    const dHint = document.getElementById('dHint');
+    const dTip = document.getElementById('dTip');
+    const dTradeLink = document.getElementById('dTradeLink');
+    const dLink = document.getElementById('dLink');
+    const copyTwBtn = document.getElementById('copyTwBtn');
+    const copyEnBtn = document.getElementById('copyEnBtn');
+    const toast = document.getElementById('toast');
+
+    const rrChaos = document.getElementById('rrChaos');
+    const rrChaosTrend = document.getElementById('rrChaosTrend');
+    const rrExalted = document.getElementById('rrExalted');
+    const rrExaltedUnit = document.getElementById('rrExaltedUnit');
+    const rrExaltedTrend = document.getElementById('rrExaltedTrend');
+    const rrCny = document.getElementById('rrCny');
+    const openRateModalBtn = document.getElementById('openRateModalBtn');
+
+    const rateMask = document.getElementById('rateMask');
+    const rmCloseBtn = document.getElementById('rmCloseBtn');
+    const rmSnapSub = document.getElementById('rmSnapSub');
+    const rmChaosVal = document.getElementById('rmChaosVal');
+    const rmChaosDelta = document.getElementById('rmChaosDelta');
+    const rmExaltedVal = document.getElementById('rmExaltedVal');
+    const rmExaltedDelta = document.getElementById('rmExaltedDelta');
+    const rmCnyVal = document.getElementById('rmCnyVal');
+    const rmCnyAt = document.getElementById('rmCnyAt');
+    const calcDivInput = document.getElementById('calcDivInput');
+    const calcOutText = document.getElementById('calcOutText');
+    const rmChartSpan = document.getElementById('rmChartSpan');
+    const rmChartBody = document.getElementById('rmChartBody');
+
+    let currentItem = null;
+    let toastTimer = null;
+
+    const T2S_TRAD = "並亂亞來個倫偉側備傳傷僅價儀償優兇兌內兩凍凜凱別則剛創劃劇劑動務勝勵勻區卻厭吶啟喚喪單國圍圓圖執堅堝堯場塊塗塵墊墜墮墳壇壘壞壯壽夠夢奧奪婦實審寬寶將專尋對導層屬岡島巔師帶幟幣幾庫廢張強彈從復恆悅惡愛慄態憂憤應懼戀戰戲拋捍掃掙掛換損搖撿擁擇擊擔擲擾攜敗敵數斷時會條棲極榮樂標樣樹機欄權歐殘殞殺殼毀氈氣汙決涼淵減渦測湊湧湯溝滅滾滿漢漣潔潛澀澤濃瀆灣災為烏無煉煥熱熾燭燼爍爐爭爾狀獅獎獨獲獵獸獻現瑪環產畫異當疊發盜盡盤眾砲礎礦礪祕禍禦禮禱稜種積穩竊節範籃籠紀約紅紉紋納紗紙級細終組結絕絡給絨統絲綁經綜綠綢維綴綺綻緊緋緒線緣編緩縛縫縮縷總繃織繞繡繩繪繫續纏纖羅義聖聲脈脛脫腦腫腳膚臉臟臨與興舊茲荊華萊蒼蓋蕁薔薩藍藝藥蘭蘿處虛號蛻蝕蟲蠟術衛衝補裝裡製複褻襯襲見視覲覽觀觸訂計記設許詛詞試詭該誇誌誕語誠誤誨說調請論諧諭諸諾謀謁謎證識譚譜譫議護譽變讓豐豔豬貓貝負貢貧貨貪貴買費賊賓賜賣賦質賭購賽贈贖跡踐軌軍軛軸輔輕輝輪輻輿轉辮迴這連進遊運過達遠適選遺還邊鄰釋釘針鈍鉚鉤銀銅銘銬銳鋒鋼錘錫錮錯鍊鍍鍛鍵鎖鎧鎬鎮鏈鏡鏽鐐鐘鐮鐲鐵鑄鑑鑰鑲鑽長門閃閉開閒間閥關陰陳陽階隕隨險隱雙雜離難電霧靈響頂項預領頭顆額顎願類顫顱風飛飾餘饒馬騎騰驗驚驟髏體髮鬚鬥鬧鬱魯鮮鰥鱗鳥鳴鴉鵝麗麥黃點齊龍";
+    const T2S_SIMP = "并乱亚来个伦伟侧备传伤仅价仪偿优凶兑内两冻凛凯别则刚创划剧剂动务胜励匀区却厌呐启唤丧单国围圆图执坚埚尧场块涂尘垫坠堕坟坛垒坏壮寿够梦奥夺妇实审宽宝将专寻对导层属冈岛巅师带帜币几库废张强弹从复恒悦恶爱栗态忧愤应惧恋战戏抛扞扫挣挂换损摇捡拥择击担掷扰携败敌数断时会条栖极荣乐标样树机栏权欧残殒杀壳毁毡气污决凉渊减涡测凑涌汤沟灭滚满汉涟洁潜涩泽浓渎湾灾为乌无炼焕热炽烛烬烁炉争尔状狮奖独获猎兽献现玛环产画异当叠发盗尽盘众炮础矿砺秘祸御礼祷棱种积稳窃节范篮笼纪约红纫纹纳纱纸级细终组结绝络给绒统丝绑经综绿绸维缀绮绽紧绯绪线缘编缓缚缝缩缕总绷织绕绣绳绘系续缠纤罗义圣声脉胫脱脑肿脚肤脸脏临与兴旧兹荆华莱苍盖荨蔷萨蓝艺药兰萝处虚号蜕蚀虫蜡术卫冲补装里制复亵衬袭见视觐览观触订计记设许诅词试诡该夸志诞语诚误诲说调请论谐谕诸诺谋谒谜证识谭谱谵议护誉变让丰艳猪猫贝负贡贫货贪贵买费贼宾赐卖赋质赌购赛赠赎迹践轨军轭轴辅轻辉轮辐舆转辫回这连进游运过达远适选遗还边邻释钉针钝铆钩银铜铭铐锐锋钢锤锡锢错链镀锻键锁铠镐镇链镜锈镣钟镰镯铁铸监钥镶钻长门闪闭开闲间阀关阴陈阳阶陨随险隐双杂离难电雾灵响顶项预领头颗额颚愿类颤颅风飞饰余饶马骑腾验惊骤髅体发须斗闹郁鲁鲜鳏鳞鸟鸣鸦鹅丽麦黄点齐龙";
+    const T2S_DICT = Object.create(null);
+    for (let i = 0; i < T2S_TRAD.length; i++) T2S_DICT[T2S_TRAD[i]] = T2S_SIMP[i];
+
+    function toSimp(s) {
+      const str = String(s || '');
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        out += T2S_DICT[ch] || ch;
+      }
+      return out;
+    }
+
+    function normKey(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/['’`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function fmtNum(v, digits = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      const n = Number(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(digits).replace(/\.?0+$/, '');
+    }
+
+    function getTradeLeagueSlug() {
+      if (!PRICE_META) return 'Standard';
+      if (PRICE_META.league_en) return PRICE_META.league_en;
+      if (PRICE_META.trade_league) return PRICE_META.trade_league;
+      const lg = String(PRICE_META.league || '').trim();
+      if (/^[A-Za-z0-9 _-]+$/.test(lg) && lg.length > 0) return lg;
+      return 'Standard';
+    }
+
+    function buildTradeUrl(nameEn) {
+      const leagueSlug = encodeURIComponent(getTradeLeagueSlug());
+      const q = encodeURIComponent(JSON.stringify({
+        query: { name: nameEn, status: { option: 'online' } },
+        sort: { price: 'asc' }
+      }));
+      return `https://www.pathofexile.com/trade2/search/poe2/${leagueSlug}?q=${q}`;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製' + label + '：' + text)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製' + label + '：' + text);
+      } catch (e) {
+        showToast('複製失敗，請手動複製');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getSourceKey(item) {
+      return item.source || item.sourceGroup || 'world';
+    }
+
+    function findPrice(item) {
+      if (!item || !item.nameEn) return null;
+      return priceExact.get(item.nameEn) || priceNorm.get(normKey(item.nameEn)) || null;
+    }
+
+    function buildBossMeta() {
+      for (const [k, label] of BOSS_ORDER) {
+        const list = ITEMS.filter(x => getSourceKey(x) === k);
+        bossMeta[k] = {
+          label,
+          count: list.length,
+          icon: (list.find(x => x.icon) || {}).icon || '',
+          cond: (list.find(x => x.condition) || {}).condition || ''
+        };
+      }
+      bossGrid.innerHTML = BOSS_ORDER.map(([k, label]) => {
+        const m = bossMeta[k];
+        const ico = resolveIcon(m.icon);
+        return `
+          <button class="boss-card" type="button" data-boss="${k}">
+            <div class="boss-ico">${ico ? `<img src="${escHtml(ico)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : '👑'}</div>
+            <div style="min-width:0;">
+              <div class="boss-nm">${label}</div>
+              <div class="boss-cnt">${m.count} 件專屬</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTrendPill(el, pct) {
+      if (pct === null || pct === undefined || Number.isNaN(Number(pct))) {
+        el.style.display = 'none';
+        return;
+      }
+      const n = Number(pct);
+      el.style.display = 'inline-block';
+      el.className = 'rr-trend ' + (n >= 0 ? 'up' : 'down');
+      el.textContent = (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+    }
+
+    function updateRateRibbon() {
+      const r = (PRICE_META && PRICE_META.rates) || {};
+      rrChaos.textContent = r.chaos_per_divine ? fmtNum(r.chaos_per_divine) : '—';
+      renderTrendPill(rrChaosTrend, r.change_24h_c);
+
+      if (r.exalted_per_divine) {
+        rrExalted.textContent = fmtNum(r.exalted_per_divine);
+        rrExaltedUnit.textContent = 'E';
+      } else {
+        rrExalted.textContent = '待開服';
+        rrExaltedUnit.textContent = 'E';
+      }
+      renderTrendPill(rrExaltedTrend, r.change_24h_e);
+
+      rrCny.textContent = r.cny_per_divine ? `≈ ¥${fmtNum(r.cny_per_divine, 4)}` : '≈ ¥—';
+    }
+
+    function updateRateCalc() {
+      const r = (PRICE_META && PRICE_META.rates) || {};
+      const qty = Math.max(0, Number(calcDivInput.value) || 0);
+      const parts = [];
+      if (r.chaos_per_divine) parts.push(`${fmtNum(qty * r.chaos_per_divine)} C`);
+      if (r.exalted_per_divine) parts.push(`${fmtNum(qty * r.exalted_per_divine)} E`);
+      if (r.cny_per_divine) parts.push(`≈ ¥${fmtNum(qty * r.cny_per_divine, 2)}`);
+      calcOutText.textContent = parts.length ? parts.join('  ·  ') : '暫無匯率資料';
+    }
+
+    function renderRateChart(history) {
+      if (!Array.isArray(history) || history.length < 2) {
+        rmChartSpan.textContent = '等待歷史快照';
+        rmChartBody.innerHTML = `<div class="rm-chart-empty">目前為開服前單次快照，暫無 24 小時以上漲跌紀錄。<br>開服後每小時自動採集並寫入 <code>rates.history</code>，系統將自動繪製每日匯率折線與漲跌幅。</div>`;
+        return;
+      }
+      const pts = history.filter(p => p && p.c !== undefined && !Number.isNaN(Number(p.c)));
+      if (pts.length < 2) {
+        rmChartSpan.textContent = '數據不足';
+        rmChartBody.innerHTML = `<div class="rm-chart-empty">歷史快照不足 2 筆，無法繪製走勢。</div>`;
+        return;
+      }
+      const vals = pts.map(p => Number(p.c));
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = Math.max(0.01, maxV - minV);
+      const W = 460, H = 110, padX = 14, padY = 14;
+      const coords = pts.map((p, i) => {
+        const x = padX + (i / (pts.length - 1)) * (W - padX * 2);
+        const y = H - padY - ((Number(p.c) - minV) / span) * (H - padY * 2);
+        return [x, y];
+      });
+      const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L${coords[coords.length - 1][0].toFixed(1)},${H - padY} L${coords[0][0].toFixed(1)},${H - padY} Z`;
+      const firstDate = pts[0].date || '';
+      const lastDate = pts[pts.length - 1].date || '';
+      rmChartSpan.textContent = `${firstDate} ~ ${lastDate}（${pts.length} 筆）`;
+      rmChartBody.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="110" style="display:block;">
+          <defs>
+            <linearGradient id="rcGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f0b45a" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#f0b45a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#rcGrad)"/>
+          <path d="${lineD}" fill="none" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/>
+          ${coords.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#fff3d6" stroke="#f0b45a" stroke-width="1.2"/>`).join('')}
+        </svg>
+      `;
+    }
+
+    function openRateModal() {
+      const r = (PRICE_META && PRICE_META.rates) || {};
+      const snap = (PRICE_META && PRICE_META.snapshot) || '暫無快照';
+      const league = (PRICE_META && PRICE_META.league) ? `${PRICE_META.league} · ` : '';
+      rmSnapSub.textContent = `${league}快照時間：${snap}`;
+      rmChaosVal.textContent = r.chaos_per_divine ? `${fmtNum(r.chaos_per_divine)} C` : '—';
+      rmChaosDelta.textContent = r.change_24h_c !== undefined
+        ? `24h 漲跌：${Number(r.change_24h_c) >= 0 ? '+' : ''}${Number(r.change_24h_c).toFixed(1)}%`
+        : '24h 漲跌：開服後累積';
+      rmExaltedVal.textContent = r.exalted_per_divine ? `${fmtNum(r.exalted_per_divine)} E` : '待接入';
+      rmExaltedDelta.textContent = r.change_24h_e !== undefined
+        ? `24h 漲跌：${Number(r.change_24h_e) >= 0 ? '+' : ''}${Number(r.change_24h_e).toFixed(1)}%`
+        : '開服後同步 E 匯率';
+      rmCnyVal.textContent = r.cny_per_divine ? `≈ ¥${fmtNum(r.cny_per_divine, 4)}` : '—';
+      rmCnyAt.textContent = r.cny_per_divine_at ? `參考錨點：${r.cny_per_divine_at}` : '僅供估值參考';
+
+      updateRateCalc();
+      renderRateChart(r.history);
+      rateMask.classList.add('on');
+      rateMask.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeRateModal() {
+      rateMask.classList.remove('on');
+      rateMask.setAttribute('aria-hidden', 'true');
+    }
+
+    function updateHeaderAndModeUI() {
+      updateRateRibbon();
+      const matchedCnt = ITEMS.filter(x => !!x._price).length;
+      if (PRICE_META) {
+        const r = PRICE_META.rates || {};
+        liveDot.classList.remove('off');
+        topRateText.innerHTML = r.chaos_per_divine ? `<b>1 D</b> ≈ ${fmtNum(r.chaos_per_divine)} C` : '<b>1 D</b> 同步中';
+        const cnyStr = r.cny_per_divine ? ` · 社區參考 ¥${fmtNum(r.cny_per_divine, 4)}/D` : '';
+        heroEyebrow.textContent = `${PRICE_META.league || '國際服'} · 快照 ${PRICE_META.snapshot || '最新'} · ${matchedCnt} 件即時報價${cnyStr}`;
+      } else {
+        liveDot.classList.add('off');
+        topRateText.innerHTML = `<b>離線圖鑑</b>`;
+        heroEyebrow.textContent = `國際服全量掉落圖鑑 · 共收錄 ${ITEMS.length} 件物品`;
+      }
+
+      document.querySelectorAll('#modeNav .seg-btn').forEach(el => {
+        el.classList.toggle('on', el.dataset.mode === state.mode);
+      });
+
+      if (state.mode === 'market') {
+        heroTitle.textContent = '即時市集地板行情';
+        heroSub.textContent = '預設呈現已關聯官方市集報價的熱門裝備與通貨 · 點擊任一藏品卡展開完整掉落途徑與市集直達';
+      } else if (state.mode === 'boss') {
+        heroTitle.textContent = '10 大終局頭目專屬掉落池';
+        heroSub.textContent = '點選下方任意終局頭目，快速查看入場門票規則、專屬暗金與即時參考報價';
+      } else {
+        heroTitle.textContent = '流亡黯道2 全量掉落圖鑑';
+        heroSub.textContent = `全庫收錄 ${ITEMS.length} 件國際服繁中裝備、通貨與機制產出 · 支援簡體與國服別名互搜`;
+      }
+
+      bossStrip.classList.toggle('show', state.mode === 'boss');
+      document.querySelectorAll('#bossGrid .boss-card').forEach(el => {
+        el.classList.toggle('on', el.dataset.boss === state.boss);
+      });
+
+      if (state.mode === 'boss' && state.boss !== 'all' && bossMeta[state.boss]) {
+        const m = bossMeta[state.boss];
+        bossBrief.innerHTML = `<strong>${escHtml(m.label)} · 入場與觸發條件</strong>${escHtml(m.cond)}`;
+        bossBrief.classList.add('show');
+      } else {
+        bossBrief.classList.remove('show');
+      }
+    }
+
+    function getBasePoolForMode() {
+      if (state.mode === 'market') return ITEMS.filter(x => !!x._price);
+      if (state.mode === 'boss') {
+        return state.boss === 'all'
+          ? ITEMS.filter(x => x.category === 'boss_unique')
+          : ITEMS.filter(x => getSourceKey(x) === state.boss);
+      }
+      return ITEMS;
+    }
+
+    function renderCategoryTabs(pool) {
+      if (state.mode === 'boss') {
+        categoryTabs.innerHTML = `<button class="u-tab on" type="button" data-cat="all">頭目專屬藏品 <span>${pool.length}</span></button>`;
+        return;
+      }
+      const counts = { all: pool.length };
+      for (const it of pool) counts[it.category] = (counts[it.category] || 0) + 1;
+
+      categoryTabs.innerHTML = CAT_ORDER
+        .filter(([k]) => k === 'all' || (counts[k] || 0) > 0)
+        .map(([k, label]) => {
+          const on = state.category === k ? 'on' : '';
+          return `<button class="u-tab ${on}" type="button" data-cat="${k}">${label}<span>${counts[k] || 0}</span></button>`;
+        }).join('');
+    }
+
+    function getFilteredItems() {
+      const pool = getBasePoolForMode();
+      renderCategoryTabs(pool);
+
+      const kw = toSimp(state.search.trim()).toLowerCase();
+      let list = pool.filter(item => {
+        if (state.mode !== 'boss' && state.category !== 'all' && item.category !== state.category) return false;
+        if (kw && !item._searchHay.includes(kw)) return false;
+        return true;
+      });
+
+      if (state.sort === 'price_first') {
+        list = [...list].sort((a, b) => {
+          const ha = a._price ? 1 : 0;
+          const hb = b._price ? 1 : 0;
+          if (hb !== ha) return hb - ha;
+          if (ha && hb) {
+            const da = Number(a._price.d || 0);
+            const db = Number(b._price.d || 0);
+            if (db !== da) return db - da;
+            const ca = Number(a._price.c || 0);
+            const cb = Number(b._price.c || 0);
+            if (cb !== ca) return cb - ca;
+          }
+          return (b.tierScore || 0) - (a.tierScore || 0);
+        });
+      } else if (state.sort === 'price_asc') {
+        list = [...list].sort((a, b) => {
+          const pa = a._price ? Number(a._price.d || 0) : Number.MAX_SAFE_INTEGER;
+          const pb = b._price ? Number(b._price.d || 0) : Number.MAX_SAFE_INTEGER;
+          if (pa !== pb) return pa - pb;
+          return (b.tierScore || 0) - (a.tierScore || 0);
+        });
+      } else if (state.sort === 'name_asc') {
+        list = [...list].sort((a, b) => (a.nameTw || '').localeCompare(b.nameTw || '', 'zh-Hant'));
+      }
+      return list;
+    }
+
+    function buildPageList(curr, total) {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      const pages = [1];
+      const left = Math.max(2, curr - 1);
+      const right = Math.min(total - 1, curr + 1);
+      if (left > 2) pages.push('...');
+      for (let i = left; i <= right; i++) pages.push(i);
+      if (right < total - 1) pages.push('...');
+      pages.push(total);
+      return pages;
+    }
+
+    function renderPagination(totalItems, totalPages) {
+      if (totalItems === 0 || totalPages <= 1 && totalItems <= state.pageSize) {
+        paginationBar.style.display = totalItems > 0 ? 'flex' : 'none';
+      }
+      if (totalItems === 0) return;
+
+      const startIdx = (state.page - 1) * state.pageSize + 1;
+      const endIdx = Math.min(totalItems, state.page * state.pageSize);
+      pgInfo.innerHTML = `第 <b>${state.page}</b> / ${totalPages} 頁（${startIdx}–${endIdx} / 共 ${totalItems} 件）`;
+
+      const nums = buildPageList(state.page, totalPages);
+      const prevBtn = `<button class="pg-btn" type="button" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>← 上一頁</button>`;
+      const nextBtn = `<button class="pg-btn" type="button" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''}>下一頁 →</button>`;
+      const midBtns = nums.map(p => {
+        if (p === '...') return `<span class="pg-dots">…</span>`;
+        return `<button class="pg-btn ${p === state.page ? 'on' : ''}" type="button" data-page="${p}">${p}</button>`;
+      }).join('');
+      pgControls.innerHTML = prevBtn + midBtns + nextBtn;
+    }
+
+    function render(scrollToList = false) {
+      updateHeaderAndModeUI();
+      const list = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+
+      const start = (state.page - 1) * state.pageSize;
+      const shown = list.slice(start, start + state.pageSize);
+      resultCount.textContent = `${list.length} 件`;
+
+      if (list.length === 0) {
+        cardsGrid.innerHTML = '';
+        paginationBar.style.display = 'none';
+        emptyState.classList.add('show');
+        return;
+      }
+      emptyState.classList.remove('show');
+
+      cardsGrid.innerHTML = shown.map(item => {
+        const isBoss = item.category === 'boss_unique';
+        const isUnique = isBoss || item.category === 'world_unique';
+        const cardCls = ['item-card', isUnique ? 'is-unique' : '', isBoss ? 'is-boss' : ''].filter(Boolean).join(' ');
+        const fallbackTxt = escHtml((item.catLabel || '物').slice(0, 2));
+        const iconUrl = resolveIcon(item.icon);
+        const imgHtml = iconUrl
+          ? `<img class="stage-img" src="${escHtml(iconUrl)}" alt="${escHtml(item.nameTw)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'stage-fallback\\'>${fallbackTxt}</div>'" />`
+          : `<div class="stage-fallback">${fallbackTxt}</div>`;
+
+        const p = item._price;
+        const priceBadge = p
+          ? `<div class="stage-price">${fmtNum(p.d)} D${p.c !== undefined ? ` · ${fmtNum(p.c)} C` : ''}</div>`
+          : '';
+
+        const enLine = item.nameEn && item.nameEn !== item.nameTw
+          ? escHtml(item.nameEn)
+          : (item.zhMissing ? '暫無官方中文譯名' : escHtml(item.catLabel || ''));
+
+        let subValHtml = '';
+        if (p && p.cny !== undefined) {
+          subValHtml = `<span class="card-subval cny">≈ ¥${fmtNum(p.cny, 2)}${p.n ? ` · ${p.n}筆` : ''}</span>`;
+        } else {
+          const hCls = item.tierLevel === 'high' ? 'hint-hi' : (item.tierLevel === 'mid' ? 'hint-mid' : 'hint-norm');
+          subValHtml = `<span class="card-subval ${hCls}">${escHtml(item.priceHint || item.catLabel || '')}</span>`;
+        }
+
+        return `
+          <article class="${cardCls}" data-id="${escHtml(item.id || item.nameEn)}">
+            <div class="card-stage">
+              <span class="stage-src ${isBoss ? 'boss' : ''}">${escHtml(item.sourceLabel || '世界掉落')}</span>
+              ${priceBadge}
+              ${imgHtml}
+            </div>
+            <div class="card-info">
+              <div class="card-nm" title="${escHtml(item.nameTw || item.nameEn)}">${escHtml(item.nameTw || item.nameEn)}</div>
+              <div class="card-en">${enLine}</div>
+              <div class="card-foot">
+                <span class="card-base" title="${escHtml(item.base || '')}">${escHtml(item.base || item.catLabel || '')}</span>
+                ${subValHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderPagination(list.length, totalPages);
+
+      if (scrollToList && listAnchor) {
+        const y = listAnchor.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function formatTipHtml(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '—';
+      const meta = [];
+      s = s.replace(/堆疊數量\s*[:：]?\s*·?\s*(\d+\s*\/\s*\d+)\s*·?\s*/g, (_, m) => {
+        meta.push(`堆疊上限：${m.replace(/\s+/g, '')}`);
+        return '';
+      });
+      s = s.replace(/最小詞綴等級\s*·?\s*[:：]?\s*·?\s*(\d+)\s*·?\s*/g, (_, m) => {
+        meta.push(`最小詞綴等級：${m}`);
+        return '';
+      });
+      s = s.replace(/\s*·\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      const lines = [];
+      if (meta.length) lines.push(`<span style="color:var(--blue2);font-weight:600;">${escHtml(meta.join(' · '))}</span>`);
+      if (s) lines.push(escHtml(s));
+      return lines.join('<br>') || '—';
+    }
+
+    let lastSourceCard = null;
+    let closeAnimTimer = null;
+
+    function calcFlipTransform(cardEl) {
+      if (!cardEl || !document.body.contains(cardEl)) return null;
+      const from = cardEl.getBoundingClientRect();
+      const targetW = drawer.offsetWidth || 540;
+      const targetH = drawer.offsetHeight || 480;
+      const dx = (from.left + from.width / 2) - (window.innerWidth / 2);
+      const dy = (from.top + from.height / 2) - (window.innerHeight / 2);
+      const sx = Math.min(0.92, Math.max(0.42, from.width / targetW));
+      const sy = Math.min(0.92, Math.max(0.36, from.height / targetH));
+      return `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    }
+
+    function openDrawer(item, sourceCardEl = null) {
+      if (closeAnimTimer) {
+        clearTimeout(closeAnimTimer);
+        closeAnimTimer = null;
+      }
+      if (lastSourceCard && lastSourceCard !== sourceCardEl) {
+        lastSourceCard.classList.remove('is-expanding');
+      }
+      currentItem = item;
+      lastSourceCard = sourceCardEl;
+
+      const isU = item.category === 'boss_unique' || item.category === 'world_unique';
+      dIconBox.className = 'd-icon-box' + (isU ? ' u' : '');
+      dIconBox.style.color = isU ? 'var(--gold)' : 'var(--blue)';
+      const fallbackTxt = escHtml((item.catLabel || '物').slice(0, 2));
+      const dIconUrl = resolveIcon(item.icon);
+      if (dIconUrl) {
+        dIconBox.innerHTML = `<img src="${escHtml(dIconUrl)}" alt="${escHtml(item.nameTw)}" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='${fallbackTxt}'" />`;
+      } else {
+        dIconBox.textContent = fallbackTxt;
+      }
+      dBadge.textContent = item.catLabel || item.category || '';
+      dBadge.style.color = isU ? 'var(--gold)' : 'var(--blue)';
+      dTitle.textContent = item.nameTw || item.nameEn;
+      dSub.textContent = [item.nameEn, item.base].filter(Boolean).join(' · ');
+
+      if (item._price) {
+        const p = item._price;
+        const basisLabel = p.basis === 'min' ? '地板價' : (p.basis || '參考價');
+        const snap = PRICE_META && PRICE_META.snapshot ? ` · 快照 ${PRICE_META.snapshot}` : '';
+        dPriceHeader.textContent = `即時市集報價（${basisLabel} · 樣本 ${p.n || '?'} 筆${snap}）`;
+        dDivine.textContent = p.d !== undefined ? `${fmtNum(p.d)} D` : '—';
+        dChaos.textContent = p.c !== undefined ? `${fmtNum(p.c)} C` : '—';
+        dCny.textContent = p.cny !== undefined ? `≈ ¥${fmtNum(p.cny, 2)}` : '—';
+        dPriceSec.style.display = 'block';
+      } else {
+        dPriceSec.style.display = 'none';
+      }
+
+      dSource.textContent = item.sourceLabel || '世界隨機掉落';
+      dCondition.textContent = item.condition || '暫無說明';
+      dHint.textContent = item.priceHint || item.catLabel || '—';
+      dHint.style.color = item.tierLevel === 'high' ? 'var(--gold)' : (item.tierLevel === 'mid' ? 'var(--blue2)' : 'var(--ok)');
+      dTip.innerHTML = formatTipHtml(item.tip);
+      dTradeLink.href = buildTradeUrl(item.nameEn);
+      dLink.href = item.url || `https://poe2db.tw/tw/${encodeURIComponent(item.slug || item.nameEn)}`;
+
+      drawer.scrollTop = 0;
+      const startTransform = calcFlipTransform(sourceCardEl);
+      if (startTransform) {
+        drawer.style.transition = 'none';
+        drawer.style.transform = startTransform;
+        drawer.style.opacity = '0.25';
+        drawer.style.visibility = 'visible';
+        if (sourceCardEl) sourceCardEl.classList.add('is-expanding');
+        drawer.getBoundingClientRect(); // force reflow
+        requestAnimationFrame(() => {
+          drawer.style.transition = '';
+          drawer.style.transform = '';
+          drawer.style.opacity = '';
+          drawer.style.visibility = '';
+          mask.classList.add('on');
+          drawer.classList.add('on');
+          drawer.setAttribute('aria-hidden', 'false');
+        });
+      } else {
+        mask.classList.add('on');
+        drawer.classList.add('on');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeDrawer() {
+      const cardRef = lastSourceCard;
+      const backTransform = calcFlipTransform(cardRef);
+      mask.classList.remove('on');
+      drawer.classList.remove('on');
+      drawer.setAttribute('aria-hidden', 'true');
+      currentItem = null;
+
+      if (backTransform) {
+        drawer.style.transform = backTransform;
+        drawer.style.opacity = '0';
+        closeAnimTimer = setTimeout(() => {
+          drawer.style.transform = '';
+          drawer.style.opacity = '';
+          if (cardRef) cardRef.classList.remove('is-expanding');
+          if (lastSourceCard === cardRef) lastSourceCard = null;
+          closeAnimTimer = null;
+        }, 280);
+      } else if (cardRef) {
+        cardRef.classList.remove('is-expanding');
+        lastSourceCard = null;
+      }
+    }
+
+    function applySearch(kw, forceAll = false) {
+      if (forceAll && state.mode === 'market') state.mode = 'all';
+      state.search = kw;
+      state.page = 1;
+      searchInput.value = kw;
+      clearSearchBtn.classList.toggle('show', kw.length > 0);
+      render();
+    }
+
+    brandHome.addEventListener('click', () => {
+      state.mode = 'market';
+      state.category = 'all';
+      state.boss = 'all';
+      state.search = '';
+      state.page = 1;
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    });
+
+    modeNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn[data-mode]');
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      state.category = 'all';
+      state.boss = 'all';
+      state.page = 1;
+      render();
+    });
+
+    topRateBtn.addEventListener('click', openRateModal);
+    openRateModalBtn.addEventListener('click', openRateModal);
+    rmCloseBtn.addEventListener('click', closeRateModal);
+    rateMask.addEventListener('click', (e) => {
+      if (e.target === rateMask) closeRateModal();
+    });
+    calcDivInput.addEventListener('input', updateRateCalc);
+
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      // 如果在「即時市集」搜一個沒有報價的詞，自動切到「全量圖鑑」防止搜不到困惑
+      if (val.trim().length > 0 && state.mode === 'market') {
+        const kwSimp = toSimp(val.trim()).toLowerCase();
+        const hasInMarket = ITEMS.some(item => item._price && item._searchHay.includes(kwSimp));
+        if (!hasInMarket) state.mode = 'all';
+      }
+      state.search = val;
+      state.page = 1;
+      clearSearchBtn.classList.toggle('show', val.length > 0);
+      render();
+    });
+
+    clearSearchBtn.addEventListener('click', () => applySearch(''));
+
+    quickLinks.addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-link[data-kw]');
+      if (!btn) return;
+      applySearch(btn.dataset.kw || '', true);
+    });
+
+    bossGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.boss-card[data-boss]');
+      if (!btn) return;
+      state.boss = state.boss === btn.dataset.boss ? 'all' : btn.dataset.boss;
+      state.page = 1;
+      render();
+    });
+
+    categoryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.u-tab[data-cat]');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      state.page = 1;
+      render();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      state.page = 1;
+      render();
+    });
+
+    pgControls.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pg-btn[data-page]');
+      if (!btn || btn.disabled) return;
+      const target = Number(btn.dataset.page);
+      if (!Number.isNaN(target) && target !== state.page) {
+        state.page = target;
+        render(true);
+      }
+    });
+
+    pageSizeSelect.addEventListener('change', (e) => {
+      state.pageSize = Number(e.target.value) || 18;
+      state.page = 1;
+      render(true);
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      state.mode = 'all';
+      state.category = 'all';
+      state.boss = 'all';
+      state.search = '';
+      state.sort = 'price_first';
+      state.page = 1;
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('show');
+      sortSelect.value = 'price_first';
+      render();
+    });
+
+    cardsGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.item-card[data-id]');
+      if (!card) return;
+      const key = card.dataset.id;
+      const found = ITEMS.find(x => (x.id || x.nameEn) === key);
+      if (found) openDrawer(found, card);
+    });
+
+    dx.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDrawer();
+    });
+    drawer.addEventListener('click', (e) => {
+      if (e.target.closest('#dx')) closeDrawer();
+    });
+    mask.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (rateMask.classList.contains('on')) closeRateModal();
+        else if (drawer.classList.contains('on')) closeDrawer();
+      }
+    });
+
+    copyTwBtn.addEventListener('click', () => {
+      if (currentItem) copyText(currentItem.nameTw || currentItem.nameEn, '繁中名');
+    });
+    copyEnBtn.addEventListener('click', () => {
+      if (currentItem) copyText(currentItem.nameEn, '英文名');
+    });
+
+    async function init() {
+      const [dropsRes, priceRes, iconRes] = await Promise.allSettled([
+        fetch(DROPS_URL, { cache: 'no-cache' }),
+        fetch(PRICE_URL, { cache: 'no-cache' }),
+        fetch(ICONS_MANIFEST_URL, { cache: 'force-cache' })
+      ]);
+
+      if (iconRes.status === 'fulfilled' && iconRes.value.ok) {
+        try {
+          ICON_MAP = await iconRes.value.json();
+          document.querySelectorAll('img[src^="http"]').forEach(img => {
+            const raw = img.getAttribute('src');
+            if (ICON_MAP[raw]) img.src = ICON_MAP[raw];
+          });
+        } catch (err) {
+          console.warn('icons manifest parse failed:', err);
+        }
+      }
+
+      if (dropsRes.status === 'fulfilled' && dropsRes.value.ok) {
+        const data = await dropsRes.value.json();
+        ITEMS = Array.isArray(data) ? data : (data.items || []);
+      } else {
+        heroEyebrow.textContent = '載入失敗';
+        emptyMsg.textContent = '無法載入 ./data/drops.json：請透過本地 HTTP 伺服器或部署後預覽。';
+        emptyState.classList.add('show');
+        return;
+      }
+
+      if (priceRes.status === 'fulfilled' && priceRes.value.ok) {
+        try {
+          PRICE_META = await priceRes.value.json();
+          const pItems = (PRICE_META && PRICE_META.items) || {};
+          for (const [k, v] of Object.entries(pItems)) {
+            priceExact.set(k, v);
+            priceNorm.set(normKey(k), v);
+          }
+        } catch (err) {
+          console.warn('prices.json parse failed:', err);
+        }
+      }
+
+      for (const item of ITEMS) {
+        item._price = findPrice(item);
+        const rawHay = (
+          (item.nameTw || '') + ' ' + (item.aliasCn || '') + ' ' + (item.nameEn || '') + ' ' +
+          (item.base || '') + ' ' + (item.sourceLabel || '') + ' ' + (item.sourceAlias || '') + ' ' +
+          (item.catLabel || '') + ' ' + (item.condition || '') + ' ' + (item.tip || '')
+        ).toLowerCase();
+        item._searchHay = rawHay + ' ' + toSimp(rawHay);
+      }
+
+      // 若目前無任何報價樣本，預設切到全量圖鑑避免首屏為空
+      if (!ITEMS.some(x => !!x._price)) state.mode = 'all';
+
+      buildBossMeta();
+      render();
+    }
+
+    function initAmbientDust() {
+      const cvs = document.getElementById('ambientDust');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      let w = 0, h = 0, raf = 0;
+      const particles = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.9 + Math.random() * 1.5,
+        vy: 0.00018 + Math.random() * 0.00032,
+        vx: (Math.random() - 0.5) * 0.00014,
+        phase: Math.random() * Math.PI * 2,
+        gold: i % 3 === 0
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = cvs.clientWidth || window.innerWidth;
+        h = cvs.clientHeight || 700;
+        cvs.width = Math.floor(w * dpr);
+        cvs.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function tick(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.y -= p.vy;
+          p.x += p.vx;
+          if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+          if (p.x < -0.02) p.x = 1.02;
+          if (p.x > 1.02) p.x = -0.02;
+          const fadeY = p.y > 0.72 ? (1 - p.y) / 0.28 : (p.y < 0.1 ? p.y / 0.1 : 1);
+          const pulse = 0.45 + 0.55 * Math.sin(t * 0.0011 + p.phase);
+          const alpha = Math.max(0, Math.min(0.42, fadeY * pulse * 0.36));
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold
+            ? `rgba(240, 180, 90, ${alpha.toFixed(3)})`
+            : `rgba(140, 200, 255, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(tick);
+      }
+
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(raf);
+        else raf = requestAnimationFrame(tick);
+      });
+      raf = requestAnimationFrame(tick);
+    }
+
+    initAmbientDust();
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/index.html
+  Cache-Control: public, max-age=60
+
+/data/prices.json
+  Cache-Control: no-store, max-age=0
+
+/data/drops.json
+  Cache-Control: public, max-age=300
+
+/data/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/hero-bg.jpg
+  Cache-Control: public, max-age=31536000, immutable
