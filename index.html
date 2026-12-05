@@ -1584,31 +1584,39 @@
     }
 
     function renderRateChart(history) {
-      if (!Array.isArray(history) || history.length < 2) {
+      const list = Array.isArray(history) ? history : [];
+      const pts = list
+        .map(p => ({
+          t: p && (p.t || p.date || ''),
+          v: p && (p.d_c !== undefined ? Number(p.d_c) : (p.c !== undefined ? Number(p.c) : NaN))
+        }))
+        .filter(p => !Number.isNaN(p.v));
+
+      if (pts.length === 0) {
         rmChartSpan.textContent = '等待歷史快照';
-        rmChartBody.innerHTML = `<div class="rm-chart-empty">目前為開服前單次快照，暫無 24 小時以上漲跌紀錄。<br>開服後每小時自動採集並寫入 <code>rates.history</code>，系統將自動繪製每日匯率折線與漲跌幅。</div>`;
+        rmChartBody.innerHTML = `<div class="rm-chart-empty">暫無歷史匯率快照，開服後每小時採集將自動繪製每日匯率折線與漲跌幅。</div>`;
         return;
       }
-      const pts = history.filter(p => p && p.c !== undefined && !Number.isNaN(Number(p.c)));
-      if (pts.length < 2) {
-        rmChartSpan.textContent = '數據不足';
-        rmChartBody.innerHTML = `<div class="rm-chart-empty">歷史快照不足 2 筆，無法繪製走勢。</div>`;
+      if (pts.length === 1) {
+        rmChartSpan.textContent = '已收錄第 1 筆快照';
+        rmChartBody.innerHTML = `<div class="rm-chart-empty">已記錄基準快照（<b>${escHtml(pts[0].t || '最新')}</b> · 1 D = <b>${fmtNum(pts[0].v)} C</b>），累積滿 2 筆快照後將自動繪製折線走勢。</div>`;
         return;
       }
-      const vals = pts.map(p => Number(p.c));
+
+      const vals = pts.map(p => p.v);
       const minV = Math.min(...vals);
       const maxV = Math.max(...vals);
       const span = Math.max(0.01, maxV - minV);
       const W = 460, H = 110, padX = 14, padY = 14;
       const coords = pts.map((p, i) => {
         const x = padX + (i / (pts.length - 1)) * (W - padX * 2);
-        const y = H - padY - ((Number(p.c) - minV) / span) * (H - padY * 2);
+        const y = H - padY - ((p.v - minV) / span) * (H - padY * 2);
         return [x, y];
       });
       const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
       const areaD = `${lineD} L${coords[coords.length - 1][0].toFixed(1)},${H - padY} L${coords[0][0].toFixed(1)},${H - padY} Z`;
-      const firstDate = pts[0].date || '';
-      const lastDate = pts[pts.length - 1].date || '';
+      const firstDate = pts[0].t || '';
+      const lastDate = pts[pts.length - 1].t || '';
       rmChartSpan.textContent = `${firstDate} ~ ${lastDate}（${pts.length} 筆）`;
       rmChartBody.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="110" style="display:block;">
@@ -1627,22 +1635,23 @@
 
     function openRateModal() {
       const r = (PRICE_META && PRICE_META.rates) || {};
+      const hist = (PRICE_META && PRICE_META.history) || r.history || [];
       const snap = (PRICE_META && PRICE_META.snapshot) || '暫無快照';
       const league = (PRICE_META && PRICE_META.league) ? `${PRICE_META.league} · ` : '';
       rmSnapSub.textContent = `${league}快照時間：${snap}`;
       rmChaosVal.textContent = r.chaos_per_divine ? `${fmtNum(r.chaos_per_divine)} C` : '—';
       rmChaosDelta.textContent = r.change_24h_c !== undefined
         ? `24h 漲跌：${Number(r.change_24h_c) >= 0 ? '+' : ''}${Number(r.change_24h_c).toFixed(1)}%`
-        : '24h 漲跌：開服後累積';
+        : (hist.length >= 2 ? '已載入歷史走勢' : '24h 漲跌：開服後累積');
       rmExaltedVal.textContent = r.exalted_per_divine ? `${fmtNum(r.exalted_per_divine)} E` : '待接入';
       rmExaltedDelta.textContent = r.change_24h_e !== undefined
         ? `24h 漲跌：${Number(r.change_24h_e) >= 0 ? '+' : ''}${Number(r.change_24h_e).toFixed(1)}%`
-        : '開服後同步 E 匯率';
+        : (r.exalted_per_divine ? '已同步崇高石匯率' : '開服後同步 E 匯率');
       rmCnyVal.textContent = r.cny_per_divine ? `≈ ¥${fmtNum(r.cny_per_divine, 4)}` : '—';
       rmCnyAt.textContent = r.cny_per_divine_at ? `參考錨點：${r.cny_per_divine_at}` : '僅供估值參考';
 
       updateRateCalc();
-      renderRateChart(r.history);
+      renderRateChart(hist);
       rateMask.classList.add('on');
       rateMask.setAttribute('aria-hidden', 'false');
     }
